@@ -23,6 +23,8 @@ export function DashboardOverview({ leads, tasks, day, onLeads, onFollowUps, onO
   const thisWeek = perDay.slice(-7).reduce((sum, value) => sum + value, 0)
   const share = (count: number) => total ? count / total : 0
   const closed = converted + lost
+  // Closed-lead conversion: converted ÷ (converted + lost) leads, by current status. Not the sales win rate, which counts
+  // deals. Analytics calculates the same figure as "Closed-lead conversion" (leads.closed_conversion).
   const winRate = closed ? Math.round(converted / closed * 100) : null
   const largest = Math.max(1, ...counts.map(item => item.count))
 
@@ -44,7 +46,7 @@ export function DashboardOverview({ leads, tasks, day, onLeads, onFollowUps, onO
       <MetricCard label="Total leads" value={total} hint={thisWeek ? `+${thisWeek} in the last 7 days` : 'No new leads this week'} icon="users" trend={runningTotal(leads, day)} onClick={() => onLeads()}/>
       <MetricCard label="New leads" value={fresh} hint="Waiting for a first reply" icon="spark" trend={perDay} onClick={() => onLeads('New')}/>
       <MetricCard label="Qualified leads" value={qualified} hint={`${Math.round(share(qualified) * 100)}% of your pipeline`} icon="check" meter={share(qualified)} onClick={() => onLeads('Qualified')}/>
-      <MetricCard label="Converted leads" value={converted} hint={winRate === null ? 'No closed deals yet' : `${winRate}% win rate`} icon="arrow" meter={share(converted)} onClick={() => onLeads('Converted')}/>
+      <MetricCard label="Converted leads" value={converted} hint={winRate === null ? 'No closed leads yet' : `${winRate}% of closed leads converted`} icon="arrow" meter={share(converted)} onClick={() => onLeads('Converted')}/>
       <MetricCard label="Follow-ups due" value={due.length} hint={overdue ? `${overdue} overdue · time to reconnect` : 'Due today or earlier'} icon="clock" accent onClick={onFollowUps}/>
     </div>
     <div className="overview-grid">
@@ -56,7 +58,7 @@ export function DashboardOverview({ leads, tasks, day, onLeads, onFollowUps, onO
           <span className="funnel-track" aria-hidden="true"><span className={'funnel-fill ' + item.status.toLowerCase()} style={{ width: `${item.count ? Math.max(6, item.count / largest * 100) : 0}%` }}/></span>
           <strong>{item.count}</strong><small>{total ? Math.round(item.count / total * 100) : 0}%</small>
         </button>)}</div>
-        <div className="pipeline-foot"><span>{winRate === null ? `${total} leads across five stages` : `Win rate ${winRate}% · ${converted} won, ${lost} lost`}</span><button className="text-button" onClick={() => onLeads()}>View pipeline <Icon name="arrow" size={14}/></button></div>
+        <div className="pipeline-foot"><span>{winRate === null ? `${total} leads across five stages` : `Closed-lead conversion ${winRate}% · ${converted} converted, ${lost} lost`}</span><button className="text-button" onClick={() => onLeads()}>View pipeline <Icon name="arrow" size={14}/></button></div>
       </section>
       <section className="focus-card" aria-labelledby="next-action-title">
         <span className="eyebrow"><Icon name="spark" size={14}/> Next best action</span>

@@ -61,6 +61,10 @@ verify_jwt = false
 # Callers are checked by passing their token to the database (automation_center_for and the other automation functions).
 verify_jwt = false
 
+[functions.analytics]
+# Callers are checked by passing their token to the database (analytics_catalog and the other analytics functions).
+verify_jwt = false
+
 [functions.automation-worker]
 # A scheduler calls this with the shared worker secret (x-worker-secret), not a Supabase token.
 verify_jwt = false

@@ -103,6 +103,32 @@ Important decisions stay with people. No workflow sends outreach, marks deals wo
 
 Live on https://leadflowglobal.vercel.app since 27 November 2026: the migrations, the three Edge Functions, the worker’s Cron job and the frontend. The analysis and portal email workers aren’t scheduled yet. See [docs/AUTOMATION.md](docs/AUTOMATION.md).
 
+## Reporting and analytics (M14)
+
+**Analytics** reports on leads, sales, outreach, clients, delivery, project budgets and automations. Every figure is calculated from the workspace's own records.
+
+What it does:
+- **One metric registry** in the database: 145 metrics, each with a definition, formula, date field, unit, currency rule, permissions and known limitations. Every dashboard, report, export, scheduled report, AI insight and assistant answer uses it. No formula is calculated in the frontend.
+- **Analytics Center:** ten tabs with a shared period (presets or custom, in the workspace's time zone) and comparisons. The period is always shown.
+- **Drill-down:** every figure opens the records behind it, with links to each record and CSV export.
+- **Custom reports:** built from registered metrics, fields and filters only, saved privately or for the workspace. They export to CSV or print to PDF from the browser.
+- **Scheduled reports** to workspace members only, as in-app notifications and optional email. Access is re-checked each time.
+- **Operational client health** from delivery signals, and a **Data quality** tab that counts the gaps behind incomplete figures.
+- **AI insights and an "Ask" assistant.** The database calculates first. Insights must cite calculated figures and use only their numbers, and may not claim causes. The assistant only maps a question to a registered metric; no SQL is generated.
+
+Honest numbers:
+- The win rate counts closed deals only.
+- Won deal value is never presented as cash received.
+- The response rate is replies ÷ messages marked sent, never ÷ drafts.
+- Currencies are never added together.
+- Time saved by automations is labelled as an estimate.
+- Satisfaction, payments, invoices, delivery tracking and similar figures LeadFlow doesn't record are shown as "Not recorded", never estimated.
+- Financial metrics and comparisons between people are for owners and admins.
+
+The Overview dashboard's lead figure is now labelled "closed-lead conversion" instead of "win rate". The calculation is unchanged.
+
+Local only: not deployed to the hosted project yet. See [docs/ANALYTICS.md](docs/ANALYTICS.md).
+
 ## Set up a Supabase project
 
 1. Create a Supabase project. In Authentication, disable anonymous sign-ins. Either keep public sign-up disabled and create users with a confirmed email in the dashboard, or enable it after following the [sign-up checklist](docs/MULTI-TENANCY.md#onboarding-and-workspace-management) (redirect URLs, SMTP, password length). Each account gets its own personal workspace. Accounts share data only through explicit workspace membership (see [multi-tenancy](docs/MULTI-TENANCY.md)).
@@ -157,6 +183,7 @@ npm run test:clients
 npm run test:projects
 npm run test:collaboration
 npm run test:automation
+npm run test:analytics
 npm run check:edge
 npm test
 npm run test:production

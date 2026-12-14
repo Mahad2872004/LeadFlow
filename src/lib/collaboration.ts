@@ -33,7 +33,8 @@ export const clientEventLabels: Record<string, string> = { project_shared: 'A pr
 /** Agency notification events (email can be turned off per event under Settings). */
 export const memberEventLabels: Record<string, string> = { client_activated: 'A client person activates their portal access', feedback_submitted: 'A client gives feedback',
   changes_requested: 'A client requests changes', deliverable_approved: 'A client approves a deliverable', deliverable_rejected: 'A client rejects a deliverable',
-  client_commented: 'A client sends a message', client_file_uploaded: 'A client uploads a file' }
+  client_commented: 'A client sends a message', client_file_uploaded: 'A client uploads a file', automation_alert: 'An automation needs attention',
+  scheduled_report: 'A scheduled analytics report is ready' }
 
 /** A file as the client sees it (no storage path, no agency emails). */
 export interface SharedFile {

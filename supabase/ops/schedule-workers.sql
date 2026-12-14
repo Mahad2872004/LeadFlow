@@ -1,4 +1,4 @@
--- Schedules LeadFlow's background workers (email, business analysis, contact searches and automations) with Supabase Cron. Hosted operations only: this is not a migration,
+-- Schedules LeadFlow's background workers (email, business analysis, contact searches, automations and scheduled reports) with Supabase Cron. Hosted operations only: this is not a migration,
 -- because local tests run without pg_cron. Safe to re-run: cron.schedule replaces a job with the same name.
 -- Prerequisite: a Vault secret named leadflow_worker_secret holding the same value as the Edge Function
 -- secret NOTIFICATION_WORKER_SECRET (docs/CLIENT-ONBOARDING.md#reminder-scheduler). No secret is stored here.
@@ -58,8 +58,14 @@ select cron.schedule('leadflow-automation-worker', '* * * * *', $job$
     timeout_milliseconds := 60000)
 $job$);
 
+-- Scheduled analytics reports (M14): every 15 minutes, offset by 4. Runs inside the database (no Edge Function): it
+-- recalculates due reports and queues in-app notifications and emails, which leadflow-portal-notifications sends.
+-- Not applied to the hosted project yet.
+select cron.schedule('leadflow-analytics-reports', '4-59/15 * * * *', $job$ select leadflow_private.analytics_deliver_due(50) $job$);
+
 -- Inspect recent runs:
 --   select jobid, status, return_message, start_time from cron.job_run_details order by start_time desc limit 10;
 --   select id, status_code, left(content, 200), error_msg, created from net._http_response order by created desc limit 10;
 -- Stop: select cron.unschedule('leadflow-onboarding-reminders'); select cron.unschedule('leadflow-retry-notifications'); select cron.unschedule('leadflow-analysis-worker');
 --   select cron.unschedule('leadflow-automation-worker'); select cron.unschedule('leadflow-portal-notifications');
+--   select cron.unschedule('leadflow-analytics-reports');

@@ -61,7 +61,7 @@ export function NotificationCenter({events,tasks,leads,day,open,onOpen,onClear,o
 /** M12: what clients did on the client portal, newest first. */
 function PortalActivity({items,unread,onMarkAll,onOpenItem}:{items:MemberNotification[];unread:number;onMarkAll:()=>void;onOpenItem:(item:MemberNotification)=>void}){
   return <section className="cb-activity" aria-labelledby="cb-activity-title">
-    <div className="cb-activity-head"><h3 id="cb-activity-title">Client activity{unread>0&&<span className="number-tag">{unread}</span>}</h3>{unread>0&&<button className="text-button" onClick={onMarkAll}>Mark all read</button>}</div>
+    <div className="cb-activity-head"><h3 id="cb-activity-title">Activity{unread>0&&<span className="number-tag">{unread}</span>}</h3>{unread>0&&<button className="text-button" onClick={onMarkAll}>Mark all read</button>}</div>
     <ul className="cb-activity-list">{items.slice(0,15).map(item=><li key={item.id} className={item.readAt?'':'is-unread'}>
       <div><strong>{item.title}</strong>{item.body&&<p>{item.body}</p>}<time dateTime={item.createdAt}>{collabTime(item.createdAt)}</time></div>
       <button className="text-button" onClick={()=>onOpenItem(item)}>{item.projectId?'Open':'Mark read'}<span className="sr-only">: {item.title}</span></button>

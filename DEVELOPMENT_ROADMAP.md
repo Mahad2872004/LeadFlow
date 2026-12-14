@@ -361,7 +361,38 @@ Details: [docs/AUTOMATION.md](docs/AUTOMATION.md).
 **Next:**
 1. ~~Apply both migrations, deploy the three functions, schedule `leadflow-automation-worker`~~ (done 27 November 2026); ~~deploy the frontend~~ (done). Consider scheduling the analysis and portal email workers.
 2. Run the manual checks in docs/AUTOMATION.md on the hosted project.
-3. M14 is not started and awaits approval.
+3. M14 was approved and is implemented locally (see M14 below).
+
+## M14 — Reporting, analytics and business intelligence
+
+**Status: implemented and verified locally, 14 December 2026. Not deployed: the migration `202612140001`, the `analytics` Edge Function, the `leadflow-analytics-reports` Cron job and the frontend are not on the hosted project yet.**
+
+- **Metric registry:** 145 metrics in the database, each with a definition, formula, date field, unit, currency rule, permissions and limitations. Every screen, report, export, schedule, insight and assistant answer uses it.
+- **Analytics Center:**
+  - Overview, Leads, Sales, Outreach, Clients, Delivery, Financials, Automation, Reports and Data quality;
+  - a shared period with comparisons, in the workspace time zone, always shown;
+  - definitions on every figure;
+  - charts with table views and CSV.
+- **Drill-down** to the records behind any figure, with links and CSV export.
+- **Custom reports:** controlled builder, private or workspace sharing, CSV, browser print or save as PDF.
+- **Scheduled reports** to workspace members, in-app and by opted-in email, with access re-checked at send time.
+- **Operational client health** (delivery signals, not satisfaction), automation **estimated** time savings, and a data-quality view.
+- **AI insights** grounded in calculated figures (ungrounded and causal claims are dropped), and an **assistant** that maps questions to registered metrics only.
+- The Overview's lead "win rate" text is relabelled "closed-lead conversion". The formula is unchanged.
+
+**Not built:**
+- currency conversion;
+- server-generated PDF files and report attachments;
+- invoices, payments, satisfaction surveys or delivery tracking. Their metrics are listed as not recorded.
+- multi-metric or custom-date questions in the assistant;
+- summary tables.
+
+Details: [docs/ANALYTICS.md](docs/ANALYTICS.md).
+
+**Next:**
+1. With approval: apply `202612140001`, deploy `analytics`, schedule `leadflow-analytics-reports`, deploy the frontend.
+2. Run the hosted checks in docs/ANALYTICS.md §15.
+3. M15 is not started and awaits approval.
 
 ## Production readiness and controlled beta (formerly listed as M7; not scheduled)
 
@@ -395,6 +426,17 @@ Use consented, bounded beta accounts with a named operator and support channel. 
 Next steps: apply `202610200002` and `202610200003`, deploy `submit-inquiry`, then the frontend; hosted two-account verification; a decision on opening public sign-up; then invitations and member management. See [docs/MULTI-TENANCY.md](docs/MULTI-TENANCY.md).
 
 ## Current verification ledger
+
+**M14 reporting, analytics and business intelligence, 14 December 2026 (local only; nothing deployed).**
+
+Passed:
+- `npx tsc -b`, `npm run lint` (no warnings), `npm run check:edge` and `npm run build`;
+- the new `npm run test:analytics` (19 sections);
+- all 14 earlier database suites (M14 rolled back first where earlier rollbacks are tested; 17 new signed-in functions in the tenancy grant list). `test:sales` had a date-dependent failure that also occurred on unchanged `main`; its window now reaches today;
+- `npx playwright test`: 67/68 including 4 new analytics tests. The failure was in `interactions.spec.ts`: the *Reset demo data* dialog didn't open during setup. That file then passed 6/6 when run three times;
+- `npm run test:production`: 68/68.
+
+Auth, HTTP and the AI model were simulated; nothing was sent. Details: [docs/ANALYTICS.md](docs/ANALYTICS.md#19-tests-executed-14-december-2026-local).
 
 **M13 automation and workflow engine, 27 November 2026 (local, then the hosted database, Edge Functions, Cron and frontend).**
 

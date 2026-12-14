@@ -20,7 +20,7 @@ export function CollabEmailSettings({ workspaceId }: { workspaceId: string }) {
     catch (cause) { setError(errorText(cause)) } finally { setBusy(false) }
   }
   return <section className="panel settings-panel cb-email-settings" aria-labelledby="cb-email-title">
-    <div className="settings-heading"><div><h2 id="cb-email-title">Client activity emails</h2><p>What clients do on the client portal always appears in your notifications. Choose what also reaches you by email.</p></div></div>
+    <div className="settings-heading"><div><h2 id="cb-email-title">Notification emails</h2><p>Client portal activity, automation alerts and scheduled analytics reports always appear in your notifications. Choose what also reaches you by email.</p></div></div>
     {events === null ? <p className="sp-muted" role="status">{error || 'Loading…'}</p> : <form onSubmit={event => { event.preventDefault(); void save() }}>
       <ul>{all.map(event => <li key={event}><label className="cb-check"><input type="checkbox" checked={events.includes(event)}
         onChange={change => setEvents(change.target.checked ? [...events, event] : events.filter(item => item !== event))} />{memberEventLabels[event] ?? event}</label></li>)}</ul>

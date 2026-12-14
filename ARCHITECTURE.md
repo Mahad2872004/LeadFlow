@@ -229,6 +229,28 @@ M13 adds automations on top of every earlier module. It reuses each module's rol
 
 Details: [docs/AUTOMATION.md](docs/AUTOMATION.md).
 
+## Reporting and analytics (M14; local)
+
+M14 reads the M1–M13 tables. It adds no copies of business records, no event warehouse and no second analytics system. It reuses `require_role`, the workspace time zone, `project_health`, the M12 notification and email outbox, Supabase Cron, the AI client and its usage ledger, and the M3 request patterns.
+
+- **Registry and engine (database):**
+  - 18 source functions (`analytics_src_*`). Each returns a fixed set of columns for one workspace, with local dates.
+  - `analytics_sources()` lists their dimensions and filters. `analytics_metrics()` holds 145 metric definitions: formula, date field, unit, currency rule, restriction, availability and limitations.
+  - `analytics_eval` builds each query only from the registry. Field names are quoted identifiers from the registry, and filter values are bound parameters.
+  - Periods and comparisons are resolved on the server (`analytics_resolve_period`). Money is grouped by currency and never converted.
+- **Public functions:** 17 role-checked functions for members: the catalog, queries, dashboard sections, drill-down records, filter values, client health, data quality, reports, schedules and time-saving estimates. `analytics_ai_reserve` is for the service role only.
+  - Financial metrics and grouping by person are for owners and admins.
+  - Report and schedule ids are only looked up within the workspace.
+- **Reports and schedules:**
+  - `analytics_reports` stores validated definitions, private or shared with the workspace, with version checks.
+  - `analytics_schedules` sends reports to workspace members only. `analytics_deliver_due`, run by Cron every 15 minutes, re-checks access and calculates with each recipient's role. It queues notifications and emails through `queue_notification`, deduplicated per period.
+- **AI:** the `analytics` Edge Function reads every figure with the member's token.
+  - **Insights:** the model interprets the calculated facts. Answers that cite no fact, use other numbers or claim causes are dropped.
+  - **Ask:** the model or a keyword matcher maps a question to one registered metric, period and field. The answer text is written from the database's result. No SQL is generated.
+- **UI:** the Analytics Center (ten tabs), with SVG charts that each have a table view, the records drawer, the report builder, schedules, insights and the assistant.
+
+Details: [docs/ANALYTICS.md](docs/ANALYTICS.md).
+
 ## Current ingress and delivery
 
 Public intake validates origin, normalized fields, payload size, request UUID, honeypot, Turnstile success/action/hostname and durable quotas. The destination is deployment-secret configuration, not a client-selected owner. Inbound automation rejects browser-Origin requests and validates its bearer credential; the database derives the owner from the credential. Origin rejection alone is not authentication.

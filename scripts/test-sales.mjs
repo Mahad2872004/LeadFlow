@@ -333,8 +333,10 @@ assert.equal(report.open.count,5);assert.equal(report.open.withoutValue,2,'the d
 assert.equal(Number(report.open.byCurrency.find(item=>item.currency==='USD').value),6000)
 assert.equal(report.overdueTasks,2,'open follow-ups linked to deals and due before today')
 assert.equal(report.upcomingMeetings,1)
-assert.ok(report.bySource.some(item=>item.source==='opportunity'))
-assert.equal(report.byService.find(item=>item.service==='Local SEO').count,2)
+// Deals are created at the real current time, so the created-in-period breakdowns use a window that reaches today.
+const createdReport=await analytics('2026-11-01',new Date(Date.now()+864e5).toISOString().slice(0,10))
+assert.ok(createdReport.bySource.some(item=>item.source==='opportunity'))
+assert.equal(createdReport.byService.find(item=>item.service==='Local SEO').count,2)
 report=await analytics('2026-11-21','2026-11-21')
 assert.equal(report.closedCount,0,'the first loss was undone by reopening');assert.equal(report.winRate,null)
 report=await analytics('2026-10-01','2026-10-31')
@@ -393,7 +395,7 @@ assert.equal((await snapshot(member)).data.tasks.find(item=>item.id==='t-deal').
 // 23. Rollback removes the pipeline and keeps leads and tasks; the migration applies again.
 // M10 (clients) and M11 (projects) build on deals and the task columns, so they are rolled back first and re-applied after.
 await actAs(db,null,'postgres')
-await db.exec(readFileSync('supabase/rollbacks/202611280001_automation_deal_activity.down.sql','utf8'));await db.exec(readFileSync('supabase/rollbacks/202611270003_automation_engine.down.sql','utf8'));await db.exec(readFileSync('supabase/rollbacks/202611270002_automation.down.sql','utf8'))
+await db.exec(readFileSync('supabase/rollbacks/202612140001_analytics.down.sql','utf8'));await db.exec(readFileSync('supabase/rollbacks/202611280001_automation_deal_activity.down.sql','utf8'));await db.exec(readFileSync('supabase/rollbacks/202611270003_automation_engine.down.sql','utf8'));await db.exec(readFileSync('supabase/rollbacks/202611270002_automation.down.sql','utf8'))
 await db.exec(readFileSync('supabase/rollbacks/202611270001_client_collaboration.down.sql','utf8'))
 await db.exec(readFileSync('supabase/rollbacks/202611260001_project_delivery.down.sql','utf8'))
 await db.exec(readFileSync('supabase/rollbacks/202611250001_client_management.down.sql','utf8'))
